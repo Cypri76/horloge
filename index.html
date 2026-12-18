@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <link rel="manifest" href="./manifest.json">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Liquid Focus — Horloge & Concentration</title>
@@ -315,32 +316,6 @@
         </button>
       </div>
     </footer>
-  </div>
-
-  <!-- =======================================================
-       4. ÉCRAN ANTI-DISTRACTION (Maintenir 10s pour quitter)
-       ======================================================= -->
-  <div id="exitOverlay"
-       class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/50 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200">
-    <div class="glass rounded-[2rem] w-full max-w-sm p-6 text-center flex flex-col items-center gap-5">
-      <div class="space-y-1.5">
-        <h2 class="text-xl font-semibold tracking-tight">Voulez-vous vraiment quitter&nbsp;?</h2>
-        <p class="text-xs" style="color: var(--text-muted);">Mode concentration actif · Aucune notification</p>
-      </div>
-
-      <div class="w-full flex flex-col gap-2.5">
-        <button id="btnStay" type="button"
-                class="btn-chrono-accent w-full rounded-full py-3 text-sm font-semibold text-white">
-          Rester concentré
-        </button>
-
-        <button id="btnHoldExit" type="button"
-                class="relative overflow-hidden w-full rounded-full py-3 text-sm font-medium border border-black/10 dark:border-white/15 bg-black/5 dark:bg-white/10 touch-none active:scale-[0.98] transition-transform">
-          <span id="holdFill" class="hold-fill"></span>
-          <span id="holdText" class="relative z-10">Maintenir 10s pour quitter</span>
-        </button>
-      </div>
-    </div>
   </div>
 
   <!-- =======================================================
