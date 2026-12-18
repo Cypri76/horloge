@@ -59,4 +59,366 @@
     }
 
     .app {
-      position: relative
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    /* Barre supérieure Liquid Glass */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      box-shadow: var(--shadow);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-bar::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn:hover { background: rgba(128, 128, 128, 0.12); }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.35);
+    }
+    .nav-btn.primary:hover { background: var(--accent); opacity: 0.92; }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Horloge géante style Apple StandBy */
+    .clock-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .clock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Barlow Condensed', -apple-system, sans-serif;
+      font-weight: 800;
+      color: var(--clock-color);
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    .clock:active { transform: scale(0.985); }
+
+    /* Mode paysage (horizontal) */
+    @media (orientation: landscape) {
+      .clock { font-size: min(46vh, 30vw); }
+      .colon { gap: 4.5vh; margin: 0 2.5vw; }
+      .dot { width: 4.2vh; height: 4.2vh; }
+    }
+
+    /* Mode portrait (vertical) */
+    @media (orientation: portrait) {
+      .clock { font-size: min(32vw, 22vh); }
+      .colon { gap: 3vw; margin: 0 2vw; }
+      .dot { width: 3.2vw; height: 3.2vw; }
+      .nav-btn span { display: none; }
+      .nav-btn.primary span { display: inline; }
+      .nav-btn { padding: 9px 12px; }
+    }
+
+    .colon {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .dot {
+      border-radius: 50%;
+      background-color: var(--dot-color);
+      transition: background-color 0.3s ease;
+    }
+
+    /* Barre inférieure (Cours + Chrono) */
+    .bottom-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 10px 16px;
+    }
+
+    .course-card {
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .course-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .course-time {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Chronomètre */
+    .chrono-pill {
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 16px;
+    }
+
+    .chrono-display {
+      font-family: 'Inter', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 78px;
+    }
+
+    .chrono-ms {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.14);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 15px; height: 15px; }
+  </style>
+</head>
+<body class="dark">
+  <div class="app">
+    <!-- Barre supérieure -->
+    <nav class="top-bar" aria-label="Raccourcis">
+      <a class="nav-btn" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+        <span>Claude</span>
+      </a>
+      <a class="nav-btn" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+        <span>Gemini</span>
+      </a>
+      <a class="nav-btn" href="https://www.numworks.com/simulator/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+        <span>NumWorks</span>
+      </a>
+      <a class="nav-btn" href="https://keep.google.com" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+        <span>Notes</span>
+      </a>
+      <button class="nav-btn primary" id="toggleChronoTop" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+        <span>Chrono</span>
+      </button>
+    </nav>
+
+    <!-- Horloge géante (cliquer pour basculer Clair / Sombre OLED) -->
+    <main class="clock-wrapper" id="clockToggle" title="Toucher pour changer le thème">
+      <div class="clock" id="clock">
+        <span id="hours">00</span>
+        <span class="colon">
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </span>
+        <span id="minutes">00</span>
+      </div>
+    </main>
+
+    <!-- Bas de page : Cours du lendemain + Chronomètre -->
+    <footer class="bottom-bar">
+      <div class="glass-card course-card">
+        <span class="course-label" id="courseLabel">Cours · Demain</span>
+        <span class="course-time" id="courseTime">8h00</span>
+      </div>
+
+      <div class="glass-card chrono-pill">
+        <div class="chrono-display">
+          <span id="chronoMain">00:00</span><span class="chrono-ms" id="chronoMs">.0</span>
+        </div>
+        <button class="icon-btn" id="playPauseBtn" type="button" aria-label="Démarrer ou mettre en pause">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <button class="icon-btn" id="resetBtn" type="button" aria-label="Réinitialiser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Horloge (mise à jour uniquement quand la minute change)
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    let lastMinute = -1;
+
+    function updateClock() {
+      const now = new Date();
+      const m = now.getMinutes();
+      if (m === lastMinute) return;
+      lastMinute = m;
+      hoursEl.textContent = String(now.getHours()).padStart(2, '0');
+      minutesEl.textContent = String(m).padStart(2, '0');
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 2. Bascule Clair / Sombre OLED au clic sur l'horloge
+    document.getElementById('clockToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+    });
+
+    // 3. Cours du lendemain
+    function updateNextCourse() {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      const day = tomorrow.getDay(); // 0=Dim, 1=Lun, 2=Mar, 3=Mer, 4=Jeu, 5=Ven, 6=Sam
+
+      const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const schedule = {
+        1: '8h00',
+        2: '9h00',
+        3: '8h30',
+        4: '8h00',
+        5: '8h00'
+      };
+
+      const labelEl = document.getElementById('courseLabel');
+      const timeEl = document.getElementById('courseTime');
+
+      if (schedule[day]) {
+        labelEl.textContent = 'Cours · ' + days[day];
+        timeEl.textContent = schedule[day];
+      } else {
+        labelEl.textContent = 'Cours · Lundi';
+        timeEl.textContent = '8h00';
+      }
+    }
+    updateNextCourse();
+
+    // 4. Chronomètre numérique
+    const chronoMainEl = document.getElementById('chronoMain');
+    const chronoMsEl = document.getElementById('chronoMs');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const resetBtn = document.getElementById('resetBtn');
+    const toggleChronoTop = document.getElementById('toggleChronoTop');
+
+    let running = false;
+    let startTime = 0;
+    let elapsed = 0;
+    let timerId = null;
+
+    function renderChrono(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const tenths = Math.floor((ms % 1000) / 100);
+      chronoMainEl.textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      chronoMsEl.textContent = '.' + tenths;
+    }
+
+    function setPlayIcon(isRunning) {
+      if (isRunning) {
+        playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      } else {
+        playIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+      }
+    }
+
+    function toggleChrono() {
+      if (!running) {
+        running = true;
+        startTime = performance.now() - elapsed;
+        timerId = setInterval(() => {
+          elapsed = performance.now() - startTime;
+          renderChrono(elapsed);
+        }, 100);
+      } else {
+        running = false;
+        clearInterval(timerId);
+        elapsed = performance.now() - startTime;
+      }
+      setPlayIcon(running);
+    }
+
+    playPauseBtn.addEventListener('click', toggleChrono);
+    toggleChronoTop.addEventListener('click', toggleChrono);
+
+    resetBtn.addEventListener('click', () => {
+      running = false;
+      clearInterval(timerId);
+      elapsed = 0;
+      renderChrono(0);
+      setPlayIcon(false);
+    });
+  </script>
+</body>
+</html>
