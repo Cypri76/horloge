@@ -1,549 +1,62 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link rel="manifest" href="./manifest.json">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Liquid Focus — Horloge & Concentration</title>
-
-  <!-- Police condensée/sculpturale ultra-lisible inspirée d'Apple StandBy -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Liquid Focus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@500;600&display=swap" rel="stylesheet" />
   <style>
-    /* ============================================================
-       THÈMES ULTRA-LÉGERS (Zéro animation GPU lourde)
-       ============================================================ */
     :root {
-      --bg-color: #EEF2F7;
-      --bg-gradient: radial-gradient(circle at 12% 10%, rgba(162, 200, 255, 0.38) 0%, transparent 45%),
-                     radial-gradient(circle at 88% 88%, rgba(205, 222, 245, 0.45) 0%, transparent 50%);
-      --text-primary: #111216;
-      --text-muted: rgba(17, 18, 22, 0.55);
-      --clock-color: #111216;
-      --glass-bg: rgba(255, 255, 255, 0.68);
-      --glass-border: rgba(255, 255, 255, 0.9);
-      --glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      --pill-hover: rgba(0, 0, 0, 0.05);
-      --round-btn-bg: rgba(255, 255, 255, 0.85);
-      --colon-opacity: 0.92;
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 15% 15%, #dbeafe 0%, transparent 45%),
+                 radial-gradient(circle at 85% 85%, #e2e8f0 0%, transparent 45%);
+      --surface: rgba(255, 255, 255, 0.72);
+      --border: rgba(255, 255, 255, 0.85);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --clock-color: #0f172a;
+      --dot-color: #94a3b8;
+      --accent: #007aff;
     }
 
-    html.dark {
-      --bg-color: #000000;
-      --bg-gradient: radial-gradient(circle at 50% 0%, rgba(110, 190, 110, 0.08) 0%, transparent 50%);
-      --text-primary: #F5F5F7;
-      --text-muted: rgba(245, 245, 247, 0.58);
-      --clock-color: #6EBE6E; /* Vert sauge lumineux style StandBy */
-      --glass-bg: rgba(28, 28, 30, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      --pill-hover: rgba(255, 255, 255, 0.1);
-      --round-btn-bg: rgba(255, 255, 255, 0.12);
-      --colon-opacity: 0.95;
+    body.dark {
+      --bg: #000000;
+      --bg-grad: none;
+      --surface: rgba(28, 28, 30, 0.75);
+      --border: rgba(255, 255, 255, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --clock-color: #6ebe6e;
+      --dot-color: #6ebe6e;
+      --accent: #0a84ff;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: var(--bg-color);
-      background-image: var(--bg-gradient);
-      color: var(--text-primary);
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      touch-action: manipulation;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Safe-area mobile (encoche iPhone / barre gestuelle) */
-    .app-shell {
-      height: 100dvh;
-      width: 100%;
-      padding: max(12px, env(safe-area-inset-top))
-               max(14px, env(safe-area-inset-right))
-               max(14px, env(safe-area-inset-bottom))
-               max(14px, env(safe-area-inset-left));
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    /* Verre liquide optimisé GPU (blur 16px raisonnable) */
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-    }
-
-    /* Boutons fluides */
-    .nav-item {
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .nav-item:hover {
-      background-color: var(--pill-hover);
-    }
-    .nav-item:active {
-      transform: scale(0.95);
-    }
-
-    /* Bouton Chrono bleu vibrant iOS */
-    .btn-chrono-accent {
-      background: linear-gradient(180deg, #1E90FF 0%, #007AFF 100%);
-      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn-chrono-accent:active {
-      transform: scale(0.95);
-      filter: brightness(0.95);
-    }
-
-    /* ============================================================
-       HORLOGE GÉANTE (Style Apple StandBy — Image 2)
-       ============================================================ */
-    .standby-clock {
-      font-family: 'Barlow Condensed', 'SF Pro Rounded', ui-rounded, sans-serif;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--clock-color);
-      line-height: 0.82;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* Deux gros points ronds parfaitement centrés */
-    .standby-colon {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 0.22em;
-      margin: 0 0.08em;
-      opacity: var(--colon-opacity);
-    }
-    .standby-dot {
-      width: 0.15em;
-      height: 0.15em;
-      border-radius: 9999px;
-      background-color: var(--clock-color);
-    }
-
-    /* Taille adaptative Portrait vs Paysage */
-    @media (orientation: landscape) {
-      .standby-clock {
-        font-size: clamp(7.5rem, 62vh, 26rem);
-      }
-    }
-    @media (orientation: portrait) {
-      .standby-clock {
-        font-size: clamp(6.2rem, 38vw, 13rem);
-      }
-    }
-
-    /* Boutons ronds du chronomètre */
-    .round-ctrl {
-      background: var(--round-btn-bg);
-      border: 1px solid var(--glass-border);
-      transition: transform 0.15s ease;
-    }
-    .round-ctrl:active {
-      transform: scale(0.9);
-    }
-
-    /* Barre de progression du maintien 10s */
-    .hold-fill {
-      position: absolute;
-      inset: 0;
-      width: 0%;
-      background: linear-gradient(90deg, rgba(255, 69, 58, 0.55), rgba(255, 59, 48, 0.9));
-      pointer-events: none;
-    }
-
-    /* Masquer scrollbar sur la barre du haut si écran très étroit */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Animation douce d'apparition/disparition du widget chrono */
-    .chrono-hidden {
-      opacity: 0;
-      transform: translateY(10px) scale(0.96);
-      pointer-events: none;
-    }
-    .chrono-visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell">
-
-    <!-- =======================================================
-         1. BARRE DU HAUT (Exactement inspirée de la 1re image)
-         ======================================================= -->
-    <header class="w-full flex justify-center z-20">
-      <nav class="glass rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 max-w-full overflow-x-auto no-scrollbar">
-
-        <!-- Claude -->
-        <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" data-allowed="true"
-           class="nav-item rounded-full px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>
-          </svg>
-          <span>Claude</span>
-        </a>
-
-        <!-- Gemini -->
-        <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" data-allowed="true"
-           class="nav-item rounded-full px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
-            <path d="M12 3c0 5.2 3.8 9 9 9-5.2 0-9 3.8-9 9 0-5.2-3.8-9-9-9 5.2 0 9-3.8 9-9z"/>
-          </svg>
-          <span>Gemini</span>
-        </a>
-
-        <!-- NumWorks -->
-        <a href="https://www.numworks.com/simulator/" target="_blank" rel="noopener noreferrer" data-allowed="true"
-           class="nav-item rounded-full px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="2.5" width="14" height="19" rx="2.5"/>
-            <line x1="8.5" y1="6.5" x2="15.5" y2="6.5"/>
-            <line x1="8.5" y1="11.5" x2="10" y2="11.5"/>
-            <line x1="14" y1="11.5" x2="15.5" y2="11.5"/>
-            <line x1="8.5" y1="15.5" x2="10" y2="15.5"/>
-            <line x1="14" y1="15.5" x2="15.5" y2="15.5"/>
-          </svg>
-          <span>NumWorks</span>
-        </a>
-
-        <!-- Notes (Google Keep) -->
-        <a href="https://keep.google.com" target="_blank" rel="noopener noreferrer" data-allowed="true"
-           class="nav-item rounded-full px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="8" y1="13" x2="16" y2="13"/>
-            <line x1="8" y1="17" x2="13" y2="17"/>
-          </svg>
-          <span>Notes</span>
-        </a>
-
-        <!-- Bouton pilule Chrono (bleu vibrant iOS) -->
-        <button id="btnChronoToggle" type="button"
-                class="btn-chrono-accent ml-1 rounded-full px-3.5 sm:px-4 py-2 text-white text-[12px] sm:text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="13" r="8"/>
-            <path d="M12 9v4l2 2"/>
-            <path d="M9 2h6"/>
-          </svg>
-          <span>Chrono</span>
-        </button>
-      </nav>
-    </header>
-
-    <!-- =======================================================
-         2. HORLOGE GÉANTE (Toucher pour basculer Clair / Sombre)
-         ======================================================= -->
-    <main class="flex-1 flex items-center justify-center">
-      <div id="clock" class="standby-clock" title="Toucher pour changer de thème (Clair / Sombre OLED)">
-        <span id="clockH">--</span>
-        <span class="standby-colon" aria-hidden="true">
-          <span class="standby-dot"></span>
-          <span class="standby-dot"></span>
-        </span>
-        <span id="clockM">--</span>
-      </div>
-    </main>
-
-    <!-- =======================================================
-         3. COINS INFÉRIEURS (Cours du lendemain & Chronomètre)
-         ======================================================= -->
-    <footer class="w-full flex items-end justify-between gap-2 z-20">
-
-      <!-- Coin inférieur gauche : Heure des cours du lendemain -->
-      <div class="glass rounded-3xl px-4 py-2.5 flex flex-col justify-center leading-tight">
-        <span id="nextClassLabel" class="text-[10px] font-semibold tracking-[0.06em] uppercase" style="color: var(--text-muted);">
-          COURS · LUNDI
-        </span>
-        <span id="nextClassTime" class="text-[18px] font-semibold tracking-tight mt-0.5">
-          8h00
-        </span>
-      </div>
-
-      <!-- Coin inférieur droit : Chronomètre pilule (00:00.0) -->
-      <div id="chronoPill" class="glass rounded-full px-3.5 py-2 flex items-center gap-2.5 transition-all duration-200 chrono-hidden">
-        <div class="text-[19px] font-medium tabular-nums tracking-tight pl-1">
-          <span id="chronoMain">00:00</span><span id="chronoTenth" class="text-[13px]" style="color: var(--text-muted);">.0</span>
-        </div>
-
-        <!-- Bouton rond Play / Pause -->
-        <button id="btnPlayPause" type="button" aria-label="Démarrer ou mettre en pause"
-                class="round-ctrl w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-          <!-- Icône Play -->
-          <svg id="iconPlay" class="w-3.5 h-3.5 ml-0.5 hidden" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-          <!-- Icône Pause -->
-          <svg id="iconPause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-            <rect x="6" y="5" width="4" height="14" rx="1"/>
-            <rect x="14" y="5" width="4" height="14" rx="1"/>
-          </svg>
-        </button>
-
-        <!-- Bouton rond Réinitialiser -->
-        <button id="btnReset" type="button" aria-label="Réinitialiser le chronomètre"
-                class="round-ctrl w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-            <path d="M3 3v5h5"/>
-          </svg>
-        </button>
-      </div>
-    </footer>
-  </div>
-
-  <!-- =======================================================
-       LOGIQUE ULTRA-LÉGÈRE
-       ======================================================= -->
-  <script>
-    (function () {
-      'use strict';
-
-      /* -----------------------------------------------------
-         1. HORLOGE (Mise à jour DOM uniquement si la minute change)
-         ----------------------------------------------------- */
-      const elH = document.getElementById('clockH');
-      const elM = document.getElementById('clockM');
-      let lastMinute = -1;
-
-      function updateClock() {
-        const now = new Date();
-        const m = now.getMinutes();
-        if (m === lastMinute) return;
-        lastMinute = m;
-        elH.textContent = String(now.getHours()).padStart(2, '0');
-        elM.textContent = String(m).padStart(2, '0');
-      }
-      updateClock();
-      setInterval(updateClock, 1000);
-
-      // Toucher l'horloge pour basculer entre mode Clair et Sombre OLED (Vert sauge)
-      const clockEl = document.getElementById('clock');
-      const savedTheme = localStorage.getItem('lf_theme');
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-      clockEl.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('lf_theme', isDark ? 'dark' : 'light');
-      });
-
-      /* -----------------------------------------------------
-         2. COURS DU LENDEMAIN
-            Lundi, Jeudi, Vendredi -> 8h00
-            Mardi -> 9h00
-            Mercredi -> 8h30
-            Vendredi soir / Samedi / Dimanche -> LUNDI · 8h00
-         ----------------------------------------------------- */
-      const elNextLabel = document.getElementById('nextClassLabel');
-      const elNextTime = document.getElementById('nextClassTime');
-
-      function updateNextClass() {
-        const now = new Date();
-        const day = now.getDay(); // 0=Dim, 1=Lun, 2=Mar, 3=Mer, 4=Jeu, 5=Ven, 6=Sam
-        const nextDay = (day + 1) % 7;
-
-        const map = {
-          1: ['LUNDI', '8h00'],
-          2: ['MARDI', '9h00'],
-          3: ['MERCREDI', '8h30'],
-          4: ['JEUDI', '8h00'],
-          5: ['VENDREDI', '8h00']
-        };
-
-        // Si le lendemain est samedi ou dimanche, on affiche LUNDI 8h00
-        const [label, time] = map[nextDay] || ['LUNDI', '8h00'];
-        elNextLabel.textContent = 'COURS · ' + label;
-        elNextTime.textContent = time;
-      }
-      updateNextClass();
-      setInterval(updateNextClass, 60000);
-
-      /* -----------------------------------------------------
-         3. CHRONOMÈTRE (requestAnimationFrame uniquement si actif)
-         ----------------------------------------------------- */
-      const btnChronoToggle = document.getElementById('btnChronoToggle');
-      const chronoPill = document.getElementById('chronoPill');
-      const elChronoMain = document.getElementById('chronoMain');
-      const elChronoTenth = document.getElementById('chronoTenth');
-      const btnPlayPause = document.getElementById('btnPlayPause');
-      const btnReset = document.getElementById('btnReset');
-      const iconPlay = document.getElementById('iconPlay');
-      const iconPause = document.getElementById('iconPause');
-
-      let visible = false;
-      let running = false;
-      let startTime = 0;
-      let elapsed = 0;
-      let rafId = null;
-
-      function renderChrono(ms) {
-        const tenths = Math.floor(ms / 100);
-        const t = tenths % 10;
-        const totalSec = Math.floor(tenths / 10);
-        const s = totalSec % 60;
-        const m = Math.floor(totalSec / 60);
-        elChronoMain.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-        elChronoTenth.textContent = '.' + t;
-      }
-
-      function tick() {
-        if (!running) return;
-        renderChrono(elapsed + (performance.now() - startTime));
-        rafId = requestAnimationFrame(tick);
-      }
-
-      function syncIcons() {
-        iconPlay.classList.toggle('hidden', running);
-        iconPause.classList.toggle('hidden', !running);
-      }
-
-      function toggleRun() {
-        if (running) {
-          elapsed += performance.now() - startTime;
-          running = false;
-          cancelAnimationFrame(rafId);
-        } else {
-          startTime = performance.now();
-          running = true;
-          rafId = requestAnimationFrame(tick);
-        }
-        syncIcons();
-      }
-
-      btnChronoToggle.addEventListener('click', () => {
-        visible = !visible;
-        chronoPill.classList.toggle('chrono-visible', visible);
-        chronoPill.classList.toggle('chrono-hidden', !visible);
-        if (visible && !running && elapsed === 0) {
-          toggleRun();
-        }
-      });
-
-      btnPlayPause.addEventListener('click', toggleRun);
-
-      btnReset.addEventListener('click', () => {
-        running = false;
-        cancelAnimationFrame(rafId);
-        elapsed = 0;
-        renderChrono(0);
-        syncIcons();
-      });
-
-      /* -----------------------------------------------------
-         4. PROTECTION ANTI-DISTRACTION (Maintenir 10s)
-         ----------------------------------------------------- */
-      let allowedExit = false;
-      let allowedTimer = null;
-
-      const exitOverlay = document.getElementById('exitOverlay');
-      const btnStay = document.getElementById('btnStay');
-      const btnHoldExit = document.getElementById('btnHoldExit');
-      const holdFill = document.getElementById('holdFill');
-      const holdText = document.getElementById('holdText');
-
-      document.querySelectorAll('[data-allowed="true"]').forEach((link) => {
-        link.addEventListener('click', () => {
-          allowedExit = true;
-          clearTimeout(allowedTimer);
-          allowedTimer = setTimeout(() => { allowedExit = false; }, 5000);
-        });
-      });
-
-      function openOverlay() {
-        if (allowedExit) return;
-        exitOverlay.classList.remove('opacity-0', 'pointer-events-none');
-      }
-
-      function closeOverlay() {
-        exitOverlay.classList.add('opacity-0', 'pointer-events-none');
-        cancelHold();
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && !allowedExit) openOverlay();
-      });
-      window.addEventListener('blur', () => {
-        if (!allowedExit) openOverlay();
-      });
-
-      btnStay.addEventListener('click', closeOverlay);
-
-      const HOLD_MS = 10000;
-      let holdStart = 0;
-      let holdRaf = null;
-      let done = false;
-
-      function updateHold(now) {
-        if (!holdStart) return;
-        const diff = now - holdStart;
-        const pct = Math.min(diff / HOLD_MS, 1);
-        const rem = Math.ceil((HOLD_MS - diff) / 1000);
-
-        holdFill.style.width = (pct * 100) + '%';
-
-        if (pct < 1) {
-          holdText.textContent = 'Maintenir… ' + rem + 's';
-          holdRaf = requestAnimationFrame(updateHold);
-        } else {
-          done = true;
-          allowedExit = true;
-          holdText.textContent = 'Sortie autorisée ✓';
-          setTimeout(() => {
-            closeOverlay();
-            done = false;
-            holdText.textContent = 'Maintenir 10s pour quitter';
-            setTimeout(() => { allowedExit = false; }, 3000);
-          }, 400);
-        }
-      }
-
-      function startHold(e) {
-        if (done) return;
-        e.preventDefault();
-        holdStart = performance.now();
-        holdRaf = requestAnimationFrame(updateHold);
-      }
-
-      function cancelHold() {
-        if (done) return;
-        holdStart = 0;
-        if (holdRaf) cancelAnimationFrame(holdRaf);
-        holdFill.style.width = '0%';
-        holdText.textContent = 'Maintenir 10s pour quitter';
-      }
-
-      btnHoldExit.addEventListener('pointerdown', startHold);
-      btnHoldExit.addEventListener('pointerup', cancelHold);
-      btnHoldExit.addEventListener('pointerleave', cancelHold);
-      btnHoldExit.addEventListener('pointercancel', cancelHold);
-    })();
-  </script>
-</body>
-</html>
+    .app {
+      position: relative
